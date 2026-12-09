@@ -55,6 +55,8 @@
   .large { padding: 4px 16px 8px; }
   .large h1 { font-size: 34px; font-weight: 700; letter-spacing: .37px; line-height: 1.1; }
   .large p { color: var(--text2); font-size: 15px; margin-top: 6px; line-height: 1.35; }
+  .visit-note { display: inline-block; margin-top: 10px; padding: 6px 12px; border-radius: 999px;
+                background: var(--fill); font-size: 13px; font-weight: 600; color: var(--text); }
 
   /* Form groups */
   .form-h { font-size: 13px; text-transform: uppercase; color: var(--text2); padding: 20px 32px 6px; }
@@ -63,30 +65,16 @@
   .frow { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 16px; border-bottom: .5px solid var(--sep); }
   .frow:last-child { border-bottom: 0; }
   .flabel { font-size: 17px; width: 92px; flex: none; }
-  .flabel.wide { width: auto; flex: 1; }
-  .frow input[type="text"], .frow input[type="tel"], .frow input[type="datetime-local"] {
+  .frow input[type="text"], .frow input[type="tel"], .frow input[type="date"], .frow input[type="number"] {
     flex: 1; min-width: 0; text-align: right; font-size: 17px; padding: 12px 0; color: var(--text);
   }
   .frow input::placeholder, .area::placeholder { color: var(--text3); }
+  .frow.check { cursor: pointer; align-items: flex-start; padding: 12px 16px; }
+  .frow.check input[type="checkbox"] { width: 22px; height: 22px; margin-top: 1px; flex: none; accent-color: var(--accent); }
+  .frow.check .ctext { font-size: 15px; line-height: 1.35; }
   .area { display: block; width: 100%; min-height: 96px; padding: 12px 16px; font-size: 17px; resize: none;
           line-height: 1.35; border-bottom: .5px solid var(--sep); }
   .area:last-child { border-bottom: 0; }
-
-  /* Service options (checklist) */
-  .opt { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-bottom: .5px solid var(--sep); font-size: 17px; cursor: pointer; }
-  .opt:last-child { border-bottom: 0; }
-  .opt input { position: absolute; opacity: 0; pointer-events: none; }
-  .opt .tick { margin-left: auto; color: var(--accent); opacity: 0; width: 20px; height: 20px; stroke-width: 2.6; }
-  .opt input:checked ~ .tick { opacity: 1; }
-
-  /* Switch */
-  .switch { position: relative; width: 51px; height: 31px; margin-left: auto; flex: none; }
-  .switch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
-  .switch i { position: absolute; inset: 0; border-radius: 31px; background: var(--fill); transition: background .25s; }
-  .switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
-                     background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.15); transition: transform .25s cubic-bezier(.32,.72,0,1); }
-  .switch input:checked + i { background: var(--green); }
-  .switch input:checked + i::after { transform: translateX(20px); }
 
   /* Photo */
   .photo-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
@@ -105,7 +93,6 @@
   .cta:disabled { opacity: .5; }
 
   /* Requests list */
-  .section-h { font-size: 13px; text-transform: uppercase; color: var(--text2); padding: 20px 32px 6px; }
   .row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 16px; border-bottom: .5px solid var(--sep); }
   .row:last-child { border-bottom: 0; }
   .r-main { flex: 1; min-width: 0; }
@@ -173,23 +160,26 @@
     <section class="view on" id="v-new">
       <div class="large">
         <h1>CMK Laptop Repair</h1>
-        <p>Tell us what's wrong and where you are. We'll confirm your booking and get back to you.</p>
+        <p>We come to you. Tell us what's wrong and where you are, and we'll confirm a visit time by phone.</p>
+        <span class="visit-note">Home visits only</span>
       </div>
 
       <form id="form" novalidate>
         <div class="form-h">Your details</div>
         <div class="group">
-          <label class="frow"><span class="flabel">Name</span><input type="text" name="name" required placeholder="Required" autocomplete="name"></label>
+          <label class="frow"><span class="flabel">Your Name</span><input type="text" name="name" required placeholder="Required" autocomplete="name"></label>
           <label class="frow"><span class="flabel">Phone</span><input type="tel" name="phone" required placeholder="Required" autocomplete="tel"></label>
-          <label class="frow"><span class="flabel">Location</span><input type="text" name="location" required placeholder="Address or area" autocomplete="street-address"></label>
+          <label class="frow"><span class="flabel">Address</span><input type="text" name="location" required placeholder="Street, house or plot, area" autocomplete="street-address"></label>
+          <label class="frow"><span class="flabel">Landmark</span><input type="text" name="access" placeholder="Nearby landmark, gate or compound" autocomplete="off"></label>
         </div>
+        <div class="form-f">Where you are matters for the transport cost. The more exact the address, the faster we can confirm it.</div>
 
         <div class="form-h">Describe the problem</div>
         <div class="group">
           <textarea class="area" name="description" required placeholder="What's happening? Include make and model if you know it."></textarea>
         </div>
 
-        <div class="form-h">Photo (optional)</div>
+        <div class="form-h">Photo</div>
         <div class="group">
           <div class="photo-row">
             <div id="photoPrev" class="photo-prev" hidden>
@@ -202,10 +192,19 @@
 
         <div class="form-h">Schedule</div>
         <div class="group">
-          <label class="frow"><span class="flabel">Date</span><input type="date" name="preferred" id="prefDate" required></label>
+          <label class="frow"><span class="flabel">Preferred day</span><input type="date" name="preferred" id="prefDate" required></label>
+        </div>
+        <div class="form-f">Choose the day you'd like us to visit. We'll confirm the time by phone.</div>
+
+        <div class="form-h">Transport</div>
+        <div class="group">
+          <label class="frow"><span class="flabel">Transport fee</span><input type="number" name="transportFee" min="0" step="1" inputmode="numeric" placeholder="ZMW"></label>
+          <label class="frow check">
+            <input type="checkbox" name="transport" id="transport" required>
+            <span class="ctext">I understand transport to and from town is charged to me, and the cost will be confirmed with me by phone before the visit.</span>
+          </label>
         </div>
 
-        <div class="form-f">Choose the day you'd like us to look at it. We'll confirm the time by phone. Transport costs, if any, are agreed when we call.</div>
         <button class="cta" type="submit" id="sendBtn">Send request</button>
       </form>
     </section>
@@ -233,7 +232,7 @@
       <div class="sheet-body">
         <div class="ok-icon"><span data-ic="check"></span></div>
         <h2>Request sent</h2>
-        <div class="ref" id="okRef">SF-0000</div>
+        <div class="ref" id="okRef">CMK-0000</div>
         <p id="okMsg"></p>
       </div>
       <div class="sheet-btns"><button class="btn-sec" id="okMine" type="button">View my requests</button></div>
@@ -268,7 +267,6 @@ const P = {
 const I = Object.fromEntries(Object.entries(P).map(([k, v]) => [k, `<svg viewBox="0 0 24 24" aria-hidden="true">${v}</svg>`]));
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const pad = n => String(n).padStart(2, '0');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 let mine = load();
@@ -285,20 +283,6 @@ function openModal(id) { document.getElementById(id).classList.add('open'); docu
 function closeModal(id) {
   document.getElementById(id).classList.remove('open');
   if (!$$('.modal.open').length) document.body.style.overflow = '';
-}
-function ask(title, msg, ok) {
-  return new Promise(resolve => {
-    $('#alertTitle').textContent = title;
-    $('#alertMsg').textContent = msg;
-    $('#alertBtns').innerHTML = `<button class="alert-btn" data-r="0">Cancel</button><button class="alert-btn" data-r="1">${esc(ok)}</button>`;
-    $('#alertBtns').onclick = e => {
-      const b = e.target.closest('[data-r]');
-      if (!b) return;
-      closeModal('alert');
-      resolve(b.dataset.r === '1');
-    };
-    openModal('alert');
-  });
 }
 function alertOnly(title, msg) {
   $('#alertTitle').textContent = title;
@@ -356,18 +340,28 @@ form.addEventListener('submit', async e => {
   const name = (fd.get('name') || '').trim();
   const phone = (fd.get('phone') || '').trim();
   const location = (fd.get('location') || '').trim();
+  const access = (fd.get('access') || '').trim();
   const description = (fd.get('description') || '').trim();
-  if (!name || !phone || !location || !description || !fd.get('preferred')) {
-    alertOnly('Missing details', 'Please fill in your name, phone, location and a description of the problem.');
+  const preferred = fd.get('preferred') || '';
+  const agreed = fd.get('transport') === 'on';
+  const transportFee = (fd.get('transportFee') || '').toString().trim();
+
+  if (!name || !phone || !location || !description || !preferred) {
+    alertOnly('Missing details', 'Please fill in your name, phone, address, a description of the problem and a preferred day.');
+    return;
+  }
+  if (!agreed) {
+    alertOnly('Transport', 'Please tick the box to confirm transport costs before sending.');
     return;
   }
 
   const req = {
     ref: refCode(),
-    name, phone, location, description,
-    service: 'Laptop repair',
-    preferred: fd.get('preferred') || '',
-    charge: false,
+    name, phone, location, access, description,
+    service: 'Laptop repair (home visit)',
+    preferred,
+    transportAgreed: true,
+    transportFee: transportFee,
     photo: pendingPhoto || '',
     status: 'received',
     createdAt: new Date().toISOString()
@@ -386,7 +380,9 @@ form.addEventListener('submit', async e => {
       },
       body: JSON.stringify({
         ref: req.ref, name: req.name, phone: req.phone, location: req.location,
-        description: req.description, service: req.service, preferred: req.preferred || null,
+        access: req.access || null, description: req.description, service: req.service,
+        preferred: req.preferred, transport_agreed: true,
+        transport_fee: req.transportFee ? Number(req.transportFee) : null,
         photo: req.photo || null, status: 'received', created_at: req.createdAt
       })
     });
@@ -412,7 +408,7 @@ function resetForm() {
 
 function showSuccess(req) {
   $('#okRef').textContent = req.ref;
-  $('#okMsg').textContent = `We'll call ${req.phone} to confirm your CMK laptop repair.`;
+  $('#okMsg').textContent = `We'll call ${req.phone} to confirm your home visit and the transport cost.`;
   openModal('ok');
 }
 $('#okMine').addEventListener('click', () => { closeModal('ok'); go('mine'); });
@@ -421,7 +417,7 @@ $('#okMine').addEventListener('click', () => { closeModal('ok'); go('mine'); });
 function renderMine() {
   const host = $('#mineList');
   if (!mine.length) {
-    host.innerHTML = `<div class="empty">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>'}<h3>No requests yet</h3><p>Requests you send from this device will appear here.</p></div>`;
+    host.innerHTML = `<div class="empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><h3>No requests yet</h3><p>Requests you send from this device will appear here.</p></div>`;
     return;
   }
   host.innerHTML = `<div class="group" style="margin-top:12px">${mine.map(r => {
